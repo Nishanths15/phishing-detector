@@ -15,7 +15,7 @@ A machine-learning web app that analyses a URL and tells you how likely it is to
 1. URL phishing detection
 2. Machine learning prediction (Random Forest)
 3. URL feature extraction (18 lexical features)
-4. Suspicious keyword analysis
+4. Suspicious keyword analysis, brand-impersonation and look-alike domain signals, optional domain-age lookup
 5. Risk score (70% ML probability + 30% rule-based signals)
 6. Scan history
 7. SQLite database (parameterised queries)
@@ -33,6 +33,12 @@ pip install -r requirements.txt
 python train_model.py
 python app.py            # open http://127.0.0.1:5000
 ```
+
+## Docker
+```bash
+docker build -t phishguard . && docker run -p 5000:5000 phishguard
+```
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for volumes, environment variables and hosting.
 
 ## Dataset (Kaggle)
 Download e.g. **"Phishing Site URLs"** from Kaggle and place the CSV in `data/`. The trainer detects the URL and label columns (`bad/good`, `phishing/legitimate` or `1/0`) and uses a balanced sample of up to 60,000 rows. With no CSV it trains on a small synthetic set so you can try the app immediately (its metrics will be unrealistically high; use real data for your report).
