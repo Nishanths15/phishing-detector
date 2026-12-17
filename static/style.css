@@ -50,3 +50,12 @@ td.u{max-width:380px;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.kpis{grid-template-columns:1fr}}
 @media(max-width:640px){.rail{display:none}.page{padding:12px}.result{grid-template-columns:1fr}.bar{grid-template-columns:90px 1fr 32px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.examples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-top:-6px}
+.examples button{padding:4px 12px;background:transparent;border:1px solid var(--line);color:#9fb4e6;font-weight:400;border-radius:99px}
+.sigs{display:grid;gap:4px;margin:6px 0;font-size:13px;color:#f5c26b}
+.tools{display:flex;justify-content:space-between;gap:10px;margin:4px 0 12px;flex-wrap:wrap}.seg{display:flex;gap:6px}
+.ghost,.seg button{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:500}
+.seg button.on{background:var(--blue);border-color:var(--blue)}
+.result.fresh{animation:pop .5s ease-out}@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.result.fresh{animation:none}}

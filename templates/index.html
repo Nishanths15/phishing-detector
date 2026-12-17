@@ -21,6 +21,7 @@
     <span id="modelChip" class="chip">Checking model</span>
   </header>
   <p id="err" class="err" role="alert"></p>
+  <div id="examples" class="examples"></div>
 
   <section id="overview" class="kpis">
     <div class="card risk"><div class="gauge" id="gAvg"><b id="avg">0</b></div><div><small>Average risk</small><strong id="avgLvl">Low</strong></div></div>
@@ -33,6 +34,7 @@
       <h2 id="verdict"></h2>
       <p id="meta" class="muted"></p>
       <div id="kw" class="chips"></div>
+      <div id="sig" class="sigs"></div>
       <a id="pdf" class="link" href="#">Download PDF report</a>
     </div>
     <table id="feat" class="feat"></table>
@@ -48,6 +50,7 @@
   <section class="panel"><h3>Risk score trend</h3><p class="muted">Last 50 scans, oldest to newest</p><svg id="trend" viewBox="0 0 800 220" role="img" aria-label="Risk score trend"></svg></section>
 
   <section id="history" class="panel"><h3>Scan history</h3>
+    <div class="tools"><div id="filters" class="seg"><button data-f="all" class="on">All</button><button data-f="Phishing">Phishing</button><button data-f="Legitimate">Legitimate</button></div><button id="csv" class="ghost">Export CSV</button></div>
     <div class="scroll"><table id="hist"><thead><tr><th>Time (UTC)</th><th>URL</th><th>Verdict</th><th>Risk</th><th>Report</th></tr></thead><tbody></tbody></table></div>
   </section>
 </div>

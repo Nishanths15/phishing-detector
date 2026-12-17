@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 const C = {Low: "#10b981", Medium: "#f5b301", High: "#ef4444"};
+let HIST = [], FILTER = "all";
 const lvl = s => s < 35 ? "Low" : s < 65 ? "Medium" : "High";
 const api = (p, o) => fetch(p, o).then(r => r.json().then(d => ({ok: r.ok, d})));
 function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -22,7 +23,8 @@ async function scan() {
   finally { $("go").disabled = false; }
 }
 function show(d) {
-  $("result").hidden = false; gauge($("gauge"), d.risk_score); $("score").textContent = d.risk_score;
+  $("result").hidden = false; $("result").classList.remove("fresh"); void $("result").offsetWidth; $("result").classList.add("fresh");
+  $("sig").replaceChildren(...d.signals.map(x => el("div", `${x.name}: ${x.detail} (+${x.points} risk)`))); gauge($("gauge"), d.risk_score); $("score").textContent = d.risk_score;
   $("verdict").textContent = `${d.verdict}: ${d.risk_level.toLowerCase()} risk`; $("verdict").className = d.risk_level;
   $("meta").textContent = `The model gives this link a ${(d.probability * 100).toFixed(1)}% chance of being phishing. ${d.url}`;
   $("kw").replaceChildren(...(d.keywords.length ? d.keywords.map(k => el("span", k, "chip2")) : [el("span", "No suspicious keywords found", "muted")]));
@@ -42,13 +44,16 @@ function trend(rows) {
   } else parts.push(node("text", {x: W / 2 - 90, y: 100}, "Scan at least two links to see the trend"));
   t.replaceChildren(...parts);
 }
-async function refresh() {
-  const [h, s, m] = await Promise.all([api("/api/history"), api("/api/stats"), api("/api/metrics")]), st = s.d;
-  $("hist").tBodies[0].replaceChildren(...h.d.map(r => {
+function renderHist() {
+  $("hist").tBodies[0].replaceChildren(...HIST.filter(r => FILTER === "all" || r.verdict === FILTER).map(r => {
     const tr = document.createElement("tr"), a = el("a", "Download", "link"), td = document.createElement("td"), u = el("td", r.url, "u");
     a.href = `/api/report/${r.id}`; u.title = r.url; td.append(a);
     tr.append(el("td", r.created_at.replace("T", " ")), u, el("td", r.verdict, r.verdict), el("td", `${r.risk_score} (${r.risk_level})`, r.risk_level), td); return tr;
   }));
+}
+async function refresh() {
+  const [h, s, m] = await Promise.all([api("/api/history"), api("/api/stats"), api("/api/metrics")]), st = s.d;
+  HIST = h.d; renderHist();
   trend(h.d);
   gauge($("gAvg"), st.avg_risk); $("avg").textContent = st.avg_risk; $("avgLvl").textContent = lvl(st.avg_risk) + " risk"; $("avgLvl").className = lvl(st.avg_risk);
   const pct = k => m.ok ? (m.d[k] * 100).toFixed(1) + "%" : "-";
@@ -73,3 +78,14 @@ async function refresh() {
 $("go").addEventListener("click", scan);
 $("url").addEventListener("keydown", e => { if (e.key === "Enter") scan(); });
 refresh();
+const EX = ["https://github.com/python", "http://paypa1-secure-login.tk/verify/account", "http://192.168.0.1/login@bank.top"];
+$("examples").replaceChildren(el("span", "Try an example:"), ...EX.map(u => { const b = el("button", u.replace(/^https?:\/\//, "").slice(0, 30)); b.addEventListener("click", () => { $("url").value = u; scan(); }); return b; }));
+$("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; FILTER = b.dataset.f; [...$("filters").children].forEach(x => x.classList.toggle("on", x === b)); renderHist(); });
+$("csv").addEventListener("click", () => {
+  const q = v => '"' + String(v).replaceAll('"', '""') + '"';
+  const rows = [["id", "time_utc", "url", "verdict", "risk_score", "risk_level"], ...HIST.map(r => [r.id, r.created_at, r.url, r.verdict, r.risk_score, r.risk_level])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(",")).join("\n")], {type: "text/csv"}));
+  a.download = "scan-history.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== $("url")) { e.preventDefault(); $("url").focus(); } });
