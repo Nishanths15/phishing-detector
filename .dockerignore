@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+scans.db
+model.joblib
+metrics.json
+screenshots
