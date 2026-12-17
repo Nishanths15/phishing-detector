@@ -3,21 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhishGuard - URL Threat Scanner</title>
+<title>PhishGuard - Phishing URL Detection</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="top"><h1>PhishGuard</h1><span class="sub">URL threat analysis</span></header>
-<main>
-  <section class="panel scan">
-    <label for="url">Check a link before you click it</label>
-    <div class="row"><input id="url" type="text" maxlength="2048" placeholder="https://example.com/login" autocomplete="off">
-    <button id="go">Scan URL</button></div>
-    <p id="err" class="err" role="alert"></p>
+<aside class="rail">
+  <span class="logo">PG</span>
+  <a href="#overview" title="Overview" aria-label="Overview"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg></a>
+  <a href="#analytics" title="Analytics" aria-label="Analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></a>
+  <a href="#history" title="Scan history" aria-label="Scan history"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg></a>
+  <a href="#model" title="Model performance" aria-label="Model performance"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></a>
+</aside>
+<div class="page">
+  <header class="top">
+    <div class="brand"><h1>PhishGuard</h1><span>Phishing URL detection</span></div>
+    <div class="search"><input id="url" type="text" maxlength="2048" placeholder="Paste a link to scan, e.g. https://example.com/login" autocomplete="off" aria-label="URL to scan"><button id="go">Scan URL</button></div>
+    <span id="modelChip" class="chip">Checking model</span>
+  </header>
+  <p id="err" class="err" role="alert"></p>
+
+  <section id="overview" class="kpis">
+    <div class="card risk"><div class="gauge" id="gAvg"><b id="avg">0</b></div><div><small>Average risk</small><strong id="avgLvl">Low</strong></div></div>
+    <div id="cards" class="cards"></div>
   </section>
 
   <section id="result" class="panel result" hidden>
-    <div class="gauge" id="gauge"><b id="score">0</b><small>risk</small></div>
+    <div class="gauge big" id="gauge"><b id="score">0</b><small>risk</small></div>
     <div class="detail">
       <h2 id="verdict"></h2>
       <p id="meta" class="muted"></p>
@@ -27,19 +38,19 @@
     <table id="feat" class="feat"></table>
   </section>
 
-  <section class="grid">
-    <div class="panel"><h3>Scan analytics</h3>
-      <div class="donut" id="donut"></div>
-      <ul id="kpis" class="kpis"></ul></div>
-    <div class="panel"><h3>Model performance</h3><ul id="metrics" class="kpis"></ul>
-      <p class="muted" id="cm"></p></div>
-    <div class="panel"><h3>Most flagged keywords</h3><div id="topkw" class="chips"></div></div>
+  <section id="analytics" class="grid">
+    <div class="panel"><h3>Risk levels</h3><div class="donut" id="donut"><b id="dTotal">0</b><small>scans</small></div><ul id="legend" class="legend"></ul></div>
+    <div class="panel"><h3>Top suspicious keywords</h3><div id="kwBars" class="bars"></div></div>
+    <div class="panel"><h3>Most important features</h3><div id="featBars" class="bars"></div></div>
+    <div class="panel" id="model"><h3>Model performance</h3><ul id="metrics" class="list"></ul><p id="cm" class="muted"></p></div>
   </section>
 
-  <section class="panel"><h3>Scan history</h3>
-    <div class="scroll"><table id="hist"><thead><tr><th>Time (UTC)</th><th>URL</th><th>Verdict</th><th>Risk</th><th></th></tr></thead><tbody></tbody></table></div>
+  <section class="panel"><h3>Risk score trend</h3><p class="muted">Last 50 scans, oldest to newest</p><svg id="trend" viewBox="0 0 800 220" role="img" aria-label="Risk score trend"></svg></section>
+
+  <section id="history" class="panel"><h3>Scan history</h3>
+    <div class="scroll"><table id="hist"><thead><tr><th>Time (UTC)</th><th>URL</th><th>Verdict</th><th>Risk</th><th>Report</th></tr></thead><tbody></tbody></table></div>
   </section>
-</main>
+</div>
 <script src="/static/app.js"></script>
 </body>
 </html>
