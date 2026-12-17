@@ -1,0 +1,1 @@
+Put your Kaggle CSV here (e.g. phishing_site_urls.csv). Needs a URL column and a label column (bad/good, phishing/legitimate, or 1/0). Without a CSV, train_model.py uses a small synthetic demo dataset.
