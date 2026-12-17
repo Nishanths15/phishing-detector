@@ -2,6 +2,7 @@
 import io
 import json
 import logging
+import os
 import re
 import sqlite3
 from datetime import datetime, timezone
@@ -17,9 +18,10 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from features import FEATURE_NAMES, extract, normalize
+from signals import analyze
 
 BASE = Path(__file__).parent
-DB = BASE / "scans.db"
+DB = Path(os.getenv("DB_PATH", BASE / "scans.db"))
 MAX_LEN = 2048
 app = Flask(__name__)
 logging.basicConfig(level=logging.INFO)
@@ -43,7 +45,11 @@ def close_db(_):
 with sqlite3.connect(DB) as c:
     c.execute("""CREATE TABLE IF NOT EXISTS scans(id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT,
         verdict TEXT, probability REAL, risk_score INTEGER, risk_level TEXT, keywords TEXT,
-        features TEXT, created_at TEXT)""")
+        features TEXT, created_at TEXT, signals TEXT)""")
+    try:
+        c.execute("ALTER TABLE scans ADD COLUMN signals TEXT")
+    except sqlite3.OperationalError:
+        pass  # column already exists
 
 
 @app.after_request
@@ -95,16 +101,17 @@ def scan():
     except ValueError as e:
         return jsonify(error=str(e)), 400
     f, kws = extract(url)
+    sig = analyze(urlparse(url).hostname or "")
     prob = float(model.predict_proba(pd.DataFrame([f])[FEATURE_NAMES])[0][1])
-    score = round(0.7 * prob * 100 + 0.3 * heuristic(f))
-    verdict = "Phishing" if prob >= 0.5 else "Legitimate"
+    score = round(0.7 * prob * 100 + 0.3 * min(100, heuristic(f) + sig["points"]))
+    verdict = "Phishing" if prob >= 0.5 or score >= 60 else "Legitimate"
     cur = db().execute("INSERT INTO scans(url,verdict,probability,risk_score,risk_level,keywords,"
-                       "features,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                       "features,created_at,signals) VALUES(?,?,?,?,?,?,?,?,?)",
                        (url, verdict, round(prob, 4), score, level(score), json.dumps(kws),
-                        json.dumps(f), datetime.now(timezone.utc).isoformat(timespec="seconds")))
+                        json.dumps(f), datetime.now(timezone.utc).isoformat(timespec="seconds"), json.dumps(sig["signals"])))
     db().commit()
     return jsonify(id=cur.lastrowid, url=url, verdict=verdict, probability=round(prob, 4),
-                   risk_score=score, risk_level=level(score), keywords=kws, features=f)
+                   risk_score=score, risk_level=level(score), keywords=kws, features=f, signals=sig["signals"])
 
 
 @app.get("/api/history")
@@ -154,12 +161,15 @@ def report(scan_id):
 
     safe_url = r["url"].replace("&", "&amp;").replace("<", "&lt;")
     feats = json.loads(r["features"])
+    sigs = json.loads(r["signals"] or "[]")
     story = [Paragraph("Phishing URL Security Report", st["Title"]),
              Paragraph(f"Scan #{scan_id} - {r['created_at']} UTC", st["Normal"]), Spacer(1, 12),
              table([["URL", Paragraph(safe_url, st["Normal"])], ["Verdict", r["verdict"]],
                     ["ML phishing probability", f"{r['probability'] * 100:.1f}%"],
                     ["Risk score", f"{r['risk_score']}/100 ({r['risk_level']})"],
                     ["Suspicious keywords", ", ".join(json.loads(r["keywords"])) or "None"]]),
+             Spacer(1, 14), Paragraph("Detection signals", st["Heading2"]),
+             table([[s["name"], f'{s["detail"]} (+{s["points"]})'] for s in sigs] or [["None", "No extra signals triggered"]]),
              Spacer(1, 14), Paragraph("Extracted features", st["Heading2"]),
              table([[k, str(v)] for k, v in feats.items()]), Spacer(1, 14),
              Paragraph("This is an automated, URL-only assessment and may produce false results. "
