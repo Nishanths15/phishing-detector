@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard - URL Threat Scanner</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><h1>PhishGuard</h1><span class="sub">URL threat analysis</span></header>
+<main>
+  <section class="panel scan">
+    <label for="url">Check a link before you click it</label>
+    <div class="row"><input id="url" type="text" maxlength="2048" placeholder="https://example.com/login" autocomplete="off">
+    <button id="go">Scan URL</button></div>
+    <p id="err" class="err" role="alert"></p>
+  </section>
+
+  <section id="result" class="panel result" hidden>
+    <div class="gauge" id="gauge"><b id="score">0</b><small>risk</small></div>
+    <div class="detail">
+      <h2 id="verdict"></h2>
+      <p id="meta" class="muted"></p>
+      <div id="kw" class="chips"></div>
+      <a id="pdf" class="link" href="#">Download PDF report</a>
+    </div>
+    <table id="feat" class="feat"></table>
+  </section>
+
+  <section class="grid">
+    <div class="panel"><h3>Scan analytics</h3>
+      <div class="donut" id="donut"></div>
+      <ul id="kpis" class="kpis"></ul></div>
+    <div class="panel"><h3>Model performance</h3><ul id="metrics" class="kpis"></ul>
+      <p class="muted" id="cm"></p></div>
+    <div class="panel"><h3>Most flagged keywords</h3><div id="topkw" class="chips"></div></div>
+  </section>
+
+  <section class="panel"><h3>Scan history</h3>
+    <div class="scroll"><table id="hist"><thead><tr><th>Time (UTC)</th><th>URL</th><th>Verdict</th><th>Risk</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
